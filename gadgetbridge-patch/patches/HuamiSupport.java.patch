@@ -1,0 +1,56 @@
+--- a/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/huami/HuamiSupport.java
++++ b/app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/huami/HuamiSupport.java
+@@ -187,6 +187,8 @@
+ import nodomain.freeyourgadget.gadgetbridge.util.AlarmUtils;
+ import nodomain.freeyourgadget.gadgetbridge.util.GB;
+ import nodomain.freeyourgadget.gadgetbridge.util.NotificationUtils;
++import nodomain.freeyourgadget.gadgetbridge.util.persian.PersianPrefs;
++import nodomain.freeyourgadget.gadgetbridge.util.persian.PersianText;
+ import nodomain.freeyourgadget.gadgetbridge.util.Prefs;
+ import nodomain.freeyourgadget.gadgetbridge.util.StringUtils;
+ import nodomain.freeyourgadget.gadgetbridge.util.Version;
+@@ -905,6 +907,17 @@
+      * @param notificationSpec
+      * @return
+      */
++    /**
++     * Persian fork: shape and reorder the text before the band draws it.
++     * The band has no Arabic shaping and no right-to-left mode.
++     */
++    private String persianForBand(String text) {
++        if (!PersianPrefs.RTL_ENABLED) {
++            return text;
++        }
++        return PersianText.forBand(text, PersianPrefs.FONT_VARIANT, PersianPrefs.MAX_CHARS_PER_LINE);
++    }
++
+     public String getNotificationBody(NotificationSpec notificationSpec) {
+         String senderOrTitle = StringUtils.getFirstOf(notificationSpec.sender, notificationSpec.title);
+ 
+@@ -963,7 +976,7 @@
+         final boolean hasExtraHeader = notificationHasExtraHeader();
+         final int maxLength = notificationMaxLength();
+ 
+-        String message = getNotificationBody(notificationSpec);
++        String message = persianForBand(getNotificationBody(notificationSpec));
+ 
+         try {
+             TransactionBuilder builder = performInitialized("new notification");
+@@ -1300,7 +1313,7 @@
+                     return !isTelephoneRinging();
+                 }
+             };
+-            String message = NotificationUtils.getPreferredTextFor(callSpec);
++            String message = persianForBand(NotificationUtils.getPreferredTextFor(callSpec));
+             SimpleNotification simpleNotification = new SimpleNotification(message, AlertCategory.IncomingCall, null);
+             performPreferredNotification("incoming call", MiBandConst.ORIGIN_INCOMING_CALL, simpleNotification, HuamiService.ALERT_LEVEL_PHONE_CALL, abortAction);
+         } else if ((callSpec.command == CallSpec.CALL_START) || (callSpec.command == CallSpec.CALL_END)) {
+@@ -1311,7 +1324,7 @@
+ 
+     public void onSetCallStateNew(CallSpec callSpec) {
+         if (callSpec.command == CallSpec.CALL_INCOMING) {
+-            byte[] message = NotificationUtils.getPreferredTextFor(callSpec).getBytes();
++            byte[] message = persianForBand(NotificationUtils.getPreferredTextFor(callSpec)).getBytes();
+             int length = 10 + message.length;
+             ByteBuffer buf = ByteBuffer.allocate(length);
+             buf.order(ByteOrder.LITTLE_ENDIAN);

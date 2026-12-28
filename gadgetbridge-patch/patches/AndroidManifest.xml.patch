@@ -1,0 +1,22 @@
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -488,6 +488,19 @@
+         <service
+             android:name=".service.DeviceCommunicationService"
+             android:foregroundServiceType="connectedDevice" />
++        <!-- Persian fork: lets the band answer a ringing call (fallback path). -->
++        <service
++            android:name=".externalevents.CallAnswerAccessibilityService"
++            android:label="Gadgetbridge call answer"
++            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
++            android:exported="false">
++            <intent-filter>
++                <action android:name="android.accessibilityservice.AccessibilityService" />
++            </intent-filter>
++            <meta-data
++                android:name="android.accessibilityservice"
++                android:resource="@xml/call_answer_accessibility" />
++        </service>
+         <service
+             android:name=".devices.pinetime.PineTimeDFUService"
+             android:label="PineTime Nordic DFU service"
