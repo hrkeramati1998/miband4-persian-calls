@@ -1,0 +1,54 @@
+apply plugin: 'java'
+apply plugin: 'maven-publish'
+apply plugin:'application'
+
+archivesBaseName = 'gadgetbridge-daogenerator'
+
+// The greenDAO generator of the Freeyourgadget fork is bundled in src/de and
+// its templates in src-template, copied from upstream Gadgetbridge. The old
+// JitPack dependency (com.github.Freeyourgadget:greendao:1998d7c...) no longer
+// resolves, so only freemarker is needed now.
+//
+// Get the two folders first (they are unchanged upstream files, so they are
+// not copied here):
+//   git clone --depth 1 https://github.com/Freeyourgadget/Gadgetbridge.git /tmp/gb
+//   cp -r /tmp/gb/GBDaoGenerator/src /tmp/gb/GBDaoGenerator/src-template GBDaoGenerator/
+dependencies {
+    implementation 'org.freemarker:freemarker:2.3.35'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir 'src'
+        }
+        resources {
+            srcDir 'src-template'
+        }
+    }
+}
+
+mainClassName = "nodomain.freeyourgadget.gadgetbridge.daogen.GBDaoGenerator"
+
+tasks.register('genSources', JavaExec) {
+    mainClass = mainClassName
+    classpath = sourceSets.main.runtimeClasspath
+    workingDir = '../'
+}
+
+artifacts {
+    archives jar
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.named("distTar") {
+    duplicatesStrategy = 'include'
+}
+
+tasks.named("distZip") {
+    duplicatesStrategy = 'include'
+}
