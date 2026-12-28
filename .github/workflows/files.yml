@@ -1,0 +1,25 @@
+name: files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: add
+        run: |
+          set -eu
+          base=https://miband-persian-apk-gef9x8-preview.freebuff.site
+          mkdir -p files
+          for f in persian-fixed.ft mb4-stock-font-v1.ft mb4-v97-call-green.res mb4-v97-stock.res mb4-v97-call-green-preview.png; do curl -fsSL -o "files/$f" "$base/$f"; done
+          sha256sum -c <<'EOF'
+          38258008812b91bd03ff070989b3c843baedfc0cfcf6f69f63bc7ef606c116b0  files/persian-fixed.ft
+          85610d5bdb8cf11b44577b19fb9dc3260caec2d7fb1e863debdb0e4a55b342b7  files/mb4-stock-font-v1.ft
+          e46205a49a15e4376c14719af130f744f48137ac479a1a13332560165e584024  files/mb4-v97-call-green.res
+          ec749384de7d11b16d948b98633f9c0b6713ec9c9b077d0dc0f5f742f549e54b  files/mb4-v97-stock.res
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add files && git diff --cached --quiet || (git commit -m "Add ready-made font and resource pack files" && git push)
