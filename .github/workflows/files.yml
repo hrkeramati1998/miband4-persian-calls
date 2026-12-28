@@ -31,6 +31,5 @@ jobs:
           set -eu
           curl -fsSL -o /tmp/app-mainline-debug.apk https://miband-persian-apk-gef9x8-preview.freebuff.site/app-mainline-debug.apk
           echo "302975fcda243a8cd35904d0a74adc59db63dcac8613c0fb11475cc3203b2901  /tmp/app-mainline-debug.apk" | sha256sum -c -
-          gh release create v1.0.0 /tmp/app-mainline-debug.apk --title "v1.0.0 - Persian text and call answering for Mi Band 4" --notes "Gadgetbridge fork APK (debug signed) for Mi Band 4 firmware 1.0.9.70, resource pack V97.
-Install: see README.md. Allow restricted settings before switching on the accessibility service.
-SHA-256: 302975fcda243a8cd35904d0a74adc59db63dcac8613c0fb11475cc3203b2901" || gh release upload v1.0.0 /tmp/app-mainline-debug.apk --clobber
+          printf '%s\n' 'Gadgetbridge fork APK (debug signed) for Mi Band 4, firmware 1.0.9.70, resource pack V97.' 'Install: see README.md. Allow restricted settings before switching the accessibility service on.' 'SHA-256: 302975fcda243a8cd35904d0a74adc59db63dcac8613c0fb11475cc3203b2901' > /tmp/notes.txt
+          gh release create v1.0.0 /tmp/app-mainline-debug.apk --title "v1.0.0 - Persian text and call answering for Mi Band 4" --notes-file /tmp/notes.txt || gh release upload v1.0.0 /tmp/app-mainline-debug.apk --clobber
